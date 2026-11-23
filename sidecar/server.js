@@ -1,7 +1,9 @@
 'use strict';
 
+const dns = require('node:dns').promises;
 const fs = require('node:fs');
 const http = require('node:http');
+const https = require('node:https');
 const { Pool } = require('pg');
 
 function requiredSecret(name) {
@@ -19,6 +21,157 @@ const port = Number.parseInt(process.env.PORT || '8899', 10);
 const ttlDays = Number.parseInt(process.env.CACHE_TTL_DAYS || '7', 10);
 
 const VALID_REP_SOURCES = new Set(['abuseipdb', 'virustotal', 'cdn_edge']);
+
+// Smart AbuseIPDB IPv4 Edge Proxy (menghindari IP Cloudflare yang blackhole/timeout di jaringan kampus)
+const ABUSE_HOST = 'api.abuseipdb.com';
+const ABUSE_FALLBACK_EDGES = ['104.26.13.38', '104.26.12.38', '172.67.70.74'];
+const EDGE_QUARANTINE_MS = 10 * 60 * 1000;
+const DNS_CACHE_TTL_MS = 10 * 60 * 1000;
+const abuseAgent = new https.Agent({ keepAlive: true, maxSockets: 8 });
+const edgeState = {
+  resolvedIps: [],
+  resolvedAt: 0,
+  activeEdge: null,
+  quarantinedUntil: new Map(),
+};
+
+async function getCandidateEdges() {
+  const now = Date.now();
+  if (!edgeState.resolvedIps.length || now - edgeState.resolvedAt > DNS_CACHE_TTL_MS) {
+    try {
+      const ips = await dns.resolve4(ABUSE_HOST);
+      if (Array.isArray(ips) && ips.length) {
+        edgeState.resolvedIps = ips;
+        edgeState.resolvedAt = now;
+      }
+    } catch {
+      // keep previous or fallback
+    }
+  }
+  const merged = Array.from(new Set([...edgeState.resolvedIps, ...ABUSE_FALLBACK_EDGES]));
+  return merged.filter((ip) => (edgeState.quarantinedUntil.get(ip) || 0) <= now);
+}
+
+function quarantineEdge(edgeIp) {
+  edgeState.quarantinedUntil.set(edgeIp, Date.now() + EDGE_QUARANTINE_MS);
+  if (edgeState.activeEdge === edgeIp) edgeState.activeEdge = null;
+}
+
+function probeEdgeTls(edgeIp, timeoutMs = 2000) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        host: edgeIp,
+        port: 443,
+        servername: ABUSE_HOST,
+        path: '/api/v2/check',
+        method: 'HEAD',
+        agent: abuseAgent,
+        timeout: timeoutMs,
+        headers: { Host: ABUSE_HOST },
+      },
+      (res) => {
+        res.resume();
+        resolve(edgeIp);
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('probe timeout'));
+    });
+    req.on('error', (err) => {
+      quarantineEdge(edgeIp);
+      reject(err);
+    });
+    req.end();
+  });
+}
+
+async function pickHealthyAbuseEdge() {
+  const now = Date.now();
+  if (edgeState.activeEdge && (edgeState.quarantinedUntil.get(edgeState.activeEdge) || 0) <= now) {
+    return edgeState.activeEdge;
+  }
+  const candidates = await getCandidateEdges();
+  const list = candidates.length ? candidates : Array.from(new Set([...edgeState.resolvedIps, ...ABUSE_FALLBACK_EDGES]));
+  try {
+    const fastest = await Promise.any(list.map((ip) => probeEdgeTls(ip, 2000)));
+    edgeState.activeEdge = fastest;
+    return fastest;
+  } catch {
+    return list[0] || ABUSE_FALLBACK_EDGES[0];
+  }
+}
+
+function callAbuseOnEdge(edgeIp, ip, apiKey, maxAgeInDays, timeoutMs = 6000) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        host: edgeIp,
+        port: 443,
+        servername: ABUSE_HOST,
+        path: `/api/v2/check?ipAddress=${encodeURIComponent(ip)}&maxAgeInDays=${encodeURIComponent(String(maxAgeInDays))}`,
+        method: 'GET',
+        agent: abuseAgent,
+        timeout: timeoutMs,
+        headers: {
+          Host: ABUSE_HOST,
+          Key: apiKey,
+          Accept: 'application/json',
+        },
+      },
+      (res) => {
+        let raw = '';
+        res.on('data', (c) => { raw += c; });
+        res.on('end', () => {
+          let parsed = null;
+          try { parsed = JSON.parse(raw); } catch {}
+          resolve({
+            edgeIp,
+            statusCode: res.statusCode || 0,
+            rateLimitRemaining: res.headers['x-ratelimit-remaining'] ?? null,
+            retryAfter: res.headers['retry-after'] ?? null,
+            data: parsed?.data || null,
+            error: parsed?.errors?.[0]?.detail || (res.statusCode >= 400 ? `HTTP ${res.statusCode}` : null),
+          });
+        });
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('ETIMEDOUT'));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function postAbuseCheck(req, res) {
+  const body = await readBody(req);
+  if (!validIp(body.ip)) return send(res, 400, { ok: false, error: 'a valid IP is required' });
+  const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
+  if (!apiKey) return send(res, 400, { ok: false, error: 'apiKey is required' });
+  const ip = normalizeIp(body.ip);
+  const maxAgeInDays = Math.min(365, Math.max(1, Number.parseInt(body.maxAgeInDays || '90', 10) || 90));
+
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const edgeIp = await pickHealthyAbuseEdge();
+    try {
+      const result = await callAbuseOnEdge(edgeIp, ip, apiKey, maxAgeInDays, 6000);
+      return send(res, 200, {
+        ok: result.statusCode >= 200 && result.statusCode < 300 && Boolean(result.data),
+        ...result,
+      });
+    } catch (err) {
+      lastErr = err;
+      quarantineEdge(edgeIp);
+    }
+  }
+  return send(res, 502, {
+    ok: false,
+    statusCode: 502,
+    error: lastErr?.code || lastErr?.message || 'abuseipdb_unreachable',
+  });
+}
 
 function send(res, status, body) {
   res.writeHead(status, { 'content-type': 'application/json' });
@@ -252,10 +405,19 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && path === '/health') {
       await pool.query('SELECT 1');
-      return send(res, 200, { ok: true, pg: 'connected' });
+      const now = Date.now();
+      const quarantined = Array.from(edgeState.quarantinedUntil.entries())
+        .filter(([, until]) => until > now)
+        .map(([ip]) => ip);
+      return send(res, 200, {
+        ok: true,
+        pg: 'connected',
+        abuseProxy: { activeEdge: edgeState.activeEdge, quarantinedEdges: quarantined },
+      });
     }
     if (req.method === 'GET' && path === '/ip-intel') return await getIpIntel(req, res);
     if (req.method === 'POST' && path === '/ip-intel') return await postIpIntel(req, res);
+    if (req.method === 'POST' && path === '/ip-intel/abuse-check') return await postAbuseCheck(req, res);
     send(res, 404, { error: 'not found' });
   } catch (error) {
     console.error(error.message);
