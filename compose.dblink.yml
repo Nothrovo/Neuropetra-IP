@@ -1,0 +1,17 @@
+networks:
+  arbiter-link:
+    driver: bridge
+
+services:
+  arbiter-db-link:
+    image: alpine/socat:latest
+    restart: unless-stopped
+    command: ["TCP-LISTEN:5433,fork,reuseaddr", "TCP:postgres:5432"]
+    ports:
+      - "127.0.0.1:5433:5433"
+    networks: [database, arbiter-link]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
