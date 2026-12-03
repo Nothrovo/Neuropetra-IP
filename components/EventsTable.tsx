@@ -3,7 +3,15 @@
 import React, { useState } from 'react';
 import { IpIntelEventRow } from '@/lib/mock-data';
 import { isCriticalOutcome } from '@/lib/scoring';
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, CheckCircle, HelpCircle, AlertCircle } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle,
+  HelpCircle,
+  AlertCircle,
+} from 'lucide-react';
 
 export default function EventsTable({
   events,
@@ -14,7 +22,7 @@ export default function EventsTable({
   onFilterChange,
   availableHosts = [],
   error,
-  loading=false,
+  loading = false,
 }: {
   events: IpIntelEventRow[];
   total: number;
@@ -23,8 +31,8 @@ export default function EventsTable({
   onPageChange: (newPage: number) => void;
   onFilterChange: (filters: { alertType?: string; outcome?: string; targetHost?: string }) => void;
   availableHosts?: string[];
-  error?:string;
-  loading?:boolean;
+  error?: string;
+  loading?: boolean;
 }) {
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [selectedType, setSelectedType] = useState<string>('');
@@ -49,8 +57,8 @@ export default function EventsTable({
   function getOutcomeBadge(outcome?: string | null) {
     if (!outcome) {
       return (
-        <span className="inline-flex items-center gap-1 rounded bg-white/[0.06] px-2 py-0.5 text-[10px] font-mono text-zinc-400">
-          <HelpCircle className="h-3 w-3" />
+        <span className="inline-flex items-center gap-1 rounded-control bg-paper-3 px-2 py-0.5 text-xs text-muted">
+          <HelpCircle aria-hidden="true" className="h-3 w-3 shrink-0" />
           <span>unspecified</span>
         </span>
       );
@@ -58,62 +66,62 @@ export default function EventsTable({
     const clean = outcome.toLowerCase();
     if (isCriticalOutcome(clean)) {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-red-800/80 bg-red-950/60 px-2 py-0.5 text-[10px] font-mono font-bold text-red-300 uppercase">
-          <AlertCircle className="h-3 w-3" />
+        <span className="inline-flex items-center gap-1 rounded-control border border-threat-critical-border bg-threat-critical-bg px-2 py-0.5 text-xs font-semibold text-threat-critical">
+          <AlertCircle aria-hidden="true" className="h-3 w-3 shrink-0" />
           <span>{clean}</span>
         </span>
       );
     }
     if (['blocked', 'denied', 'dropped', 'filtered', '403'].some((s) => clean.includes(s))) {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-emerald-800/60 bg-emerald-950/40 px-2 py-0.5 text-[10px] font-mono text-emerald-400">
-          <CheckCircle className="h-3 w-3" />
+        <span className="inline-flex items-center gap-1 rounded-control border border-threat-clean-border bg-threat-clean-bg px-2 py-0.5 text-xs font-medium text-threat-clean">
+          <CheckCircle aria-hidden="true" className="h-3 w-3 shrink-0" />
           <span>{clean}</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-amber-800/60 bg-amber-950/40 px-2 py-0.5 text-[10px] font-mono text-amber-400">
+      <span className="inline-flex items-center gap-1 rounded-control border border-threat-suspicious-border bg-threat-suspicious-bg px-2 py-0.5 text-xs font-medium text-threat-suspicious">
         <span>{clean}</span>
       </span>
     );
   }
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#0e111a] p-5 space-y-4 font-sans">
+    <div className="rounded-card border border-rule bg-paper-2 p-5 space-y-4 font-sans shadow-card">
       {/* Table Header and Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-rule pb-3">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
-            <span>Granular Incident Logs</span>
-            <span className="rounded bg-white/[0.06] px-2 py-0.5 text-[10px] font-mono text-zinc-300 border border-white/[0.08]">
-              {total} Total Logs
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink">Granular Incident Logs</h3>
+            <span className="rounded-pill bg-paper-3 px-2.5 py-0.5 text-xs font-medium text-ink-2 border border-rule">
+              <span className="font-mono font-tabular">{total}</span> Total Logs
             </span>
-          </h3>
-          <p className="text-[11px] text-zinc-400">
+          </div>
+          <p className="text-xs text-muted mt-0.5">
             Per-alert incident audit trail captured from Wazuh detection rules
           </p>
         </div>
 
         {/* Filter Selects */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {/* Alert Type filter */}
           <select
+            aria-label="Filter by alert type"
             value={selectedType}
             onChange={(e) => handleFilter(e.target.value, selectedHost, selectedOutcome)}
-            className="rounded-md border border-white/[0.08] bg-[#141824] px-2.5 py-1 text-xs text-zinc-200 focus:border-white/[0.25] focus:outline-none"
+            className="h-8 rounded-control border border-field-border bg-paper px-2.5 text-xs text-ink"
           >
             <option value="">All Alert Types</option>
             <option value="attack">attack</option>
             <option value="system">system</option>
           </select>
 
-          {/* Target Host filter */}
           {availableHosts.length > 0 && (
             <select
+              aria-label="Filter by target host"
               value={selectedHost}
               onChange={(e) => handleFilter(selectedType, e.target.value, selectedOutcome)}
-              className="rounded-md border border-white/[0.08] bg-[#141824] px-2.5 py-1 text-xs text-zinc-200 focus:border-white/[0.25] focus:outline-none"
+              className="h-8 rounded-control border border-field-border bg-paper px-2.5 text-xs text-ink"
             >
               <option value="">All Target Hosts</option>
               {availableHosts.map((h) => (
@@ -124,11 +132,11 @@ export default function EventsTable({
             </select>
           )}
 
-          {/* Outcome filter */}
           <select
+            aria-label="Filter by outcome"
             value={selectedOutcome}
             onChange={(e) => handleFilter(selectedType, selectedHost, e.target.value)}
-            className="rounded-md border border-white/[0.08] bg-[#141824] px-2.5 py-1 text-xs text-zinc-200 focus:border-white/[0.25] focus:outline-none"
+            className="h-8 rounded-control border border-field-border bg-paper px-2.5 text-xs text-ink"
           >
             <option value="">All Outcomes</option>
             <option value="blocked">blocked</option>
@@ -139,36 +147,61 @@ export default function EventsTable({
       </div>
 
       {/* Events Table */}
-      {error ? <p role="alert" className="text-red-400">{error}</p> : loading ? <p role="status">Loading evidence…</p> : events.length === 0 ? (
-        <div className="py-12 text-center text-xs text-zinc-500 font-sans">
+      {error ? (
+        <div
+          role="alert"
+          className="rounded-control border border-threat-critical-border bg-threat-critical-bg p-3 text-xs text-threat-critical"
+        >
+          {error}
+        </div>
+      ) : loading ? (
+        <p role="status" className="py-8 text-center text-xs text-muted">
+          Loading evidence…
+        </p>
+      ) : events.length === 0 ? (
+        <div className="py-12 text-center text-xs text-muted">
           No alert events found matching the active criteria.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[11px] font-medium text-zinc-400 font-sans">
-                <th className="pb-2 pl-2">Time (UTC)</th>
-                <th className="pb-2">Classification</th>
-                <th className="pb-2">MITRE</th>
-                <th className="pb-2">Target Host</th>
-                <th className="pb-2">Endpoint</th>
-                <th className="pb-2">Outcome</th>
-                <th className="pb-2 pr-2 text-right">Details</th>
+              <tr className="border-b border-rule text-xs font-medium text-muted">
+                <th scope="col" className="pb-2.5 pl-2">
+                  Time (UTC)
+                </th>
+                <th scope="col" className="pb-2.5">
+                  Classification
+                </th>
+                <th scope="col" className="pb-2.5">
+                  MITRE
+                </th>
+                <th scope="col" className="pb-2.5">
+                  Target Host
+                </th>
+                <th scope="col" className="pb-2.5">
+                  Endpoint
+                </th>
+                <th scope="col" className="pb-2.5">
+                  Outcome
+                </th>
+                <th scope="col" className="pb-2.5 pr-2 text-right">
+                  Details
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.04] font-mono">
+            <tbody className="divide-y divide-rule">
               {events.map((ev) => {
                 const isExpanded = expandedRow === ev.id;
                 return (
                   <React.Fragment key={ev.id}>
                     <tr
-                      className={`hover:bg-white/[0.03] transition cursor-pointer ${
-                        isExpanded ? 'bg-white/[0.04]' : ''
+                      className={`hover:bg-paper-3/60 transition-colors cursor-pointer ${
+                        isExpanded ? 'bg-paper-3/70' : ''
                       }`}
                       onClick={() => setExpandedRow(isExpanded ? null : ev.id)}
                     >
-                      <td className="py-2.5 pl-2 text-zinc-300 whitespace-nowrap text-[11px] font-tabular">
+                      <td className="py-2.5 pl-2 font-mono text-ink-2 whitespace-nowrap text-[11px] font-tabular">
                         {new Date(ev.seen_at).toLocaleString('id-ID', {
                           timeZone: 'UTC',
                           month: 'short',
@@ -180,8 +213,10 @@ export default function EventsTable({
                       </td>
                       <td className="py-2.5">
                         <div className="flex flex-col">
-                          <span className="text-zinc-200 font-semibold">{ev.alert_type || 'N/A'}</span>
-                          <span className="text-[10px] text-zinc-500 font-sans">
+                          <span className="font-mono text-ink font-semibold">
+                            {ev.alert_type || 'N/A'}
+                          </span>
+                          <span className="text-[11px] text-muted">
                             {ev.attack_subtype || 'general'}
                           </span>
                         </div>
@@ -192,55 +227,67 @@ export default function EventsTable({
                             ev.mitre.map((m) => (
                               <span
                                 key={m}
-                                className="rounded bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.2 text-[10px] font-mono text-amber-300/90"
+                                className="rounded-control bg-threat-suspicious-bg border border-threat-suspicious-border px-1.5 py-0.5 text-[11px] font-mono text-threat-suspicious"
                               >
                                 {m}
                               </span>
                             ))
                           ) : (
-                            <span className="text-[10px] text-zinc-600">-</span>
+                            <span className="text-xs text-muted">-</span>
                           )}
                         </div>
                       </td>
-                      <td className="py-2.5 text-zinc-300 font-sans text-xs">
+                      <td className="py-2.5 text-ink-2 text-xs">
                         {ev.target_host || 'Unknown'}
                       </td>
-                      <td className="py-2.5 max-w-[200px] truncate text-zinc-400 text-[11px]" title={ev.endpoint || ''}>
+                      <td
+                        className="py-2.5 max-w-[200px] truncate font-mono text-ink-2 text-[11px]"
+                        title={ev.endpoint || ''}
+                      >
                         {ev.endpoint || '/'}
                       </td>
                       <td className="py-2.5">{getOutcomeBadge(ev.outcome)}</td>
                       <td className="py-2.5 pr-2 text-right">
                         <button
+                          type="button"
                           aria-label={`Toggle evidence for event ${ev.id}`}
                           aria-expanded={isExpanded}
                           onClick={(e) => {
                             e.stopPropagation();
                             setExpandedRow(isExpanded ? null : ev.id);
                           }}
-                          className="p-1 rounded text-zinc-500 hover:text-zinc-300 transition"
+                          className="p-1 rounded-control text-muted hover:text-ink transition-colors"
                         >
-                          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                          {isExpanded ? (
+                            <ChevronUp aria-hidden="true" className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                          )}
                         </button>
                       </td>
                     </tr>
 
                     {/* Expandable row with plain text raw_summary */}
                     {isExpanded && (
-                      <tr className="bg-[#090a0f]">
-                        <td colSpan={7} className="p-3">
-                          <div className="rounded-lg border border-white/[0.08] bg-[#141824] p-3 space-y-2">
-                            <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-zinc-400">
-                              <span>Raw Alert Summary & Forensic Evidence</span>
-                              <span className="text-[10px] font-mono text-zinc-500">Event ID #{ev.id}</span>
+                      <tr className="bg-paper-3/50">
+                        <td colSpan={7} className="p-3.5">
+                          <div className="rounded-control bg-paper-3 p-3.5 space-y-2 border border-rule">
+                            <div className="flex items-center justify-between text-xs font-semibold text-ink-2">
+                              <span>Raw Alert Summary &amp; Forensic Evidence</span>
+                              <span className="text-[11px] text-muted">
+                                Event ID #<span className="font-mono font-tabular">{ev.id}</span>
+                              </span>
                             </div>
                             {/* Strictly plain text rendering - NO innerHTML */}
-                            <pre className="whitespace-pre-wrap font-mono text-[11px] text-zinc-300 max-h-48 overflow-y-auto leading-relaxed select-text bg-[#090a0f] p-2.5 rounded border border-white/[0.05]">
+                            <pre className="whitespace-pre-wrap font-mono text-[11px] text-ink max-h-48 overflow-y-auto leading-relaxed select-text bg-paper p-3 rounded-control border border-rule">
                               {ev.raw_summary || 'No raw summary log attached for this alert event.'}
                             </pre>
                             {ev.endpoint && (
-                              <div className="text-[10px] text-zinc-400 font-sans">
-                                <span className="font-semibold text-zinc-300">Targeted Resource / URL:</span>{' '}
-                                <code className="text-zinc-200 font-mono">{ev.endpoint}</code>
+                              <div className="text-xs text-ink-2">
+                                <span className="font-semibold text-ink">
+                                  Targeted Resource / URL:
+                                </span>{' '}
+                                <code className="text-accent font-mono">{ev.endpoint}</code>
                               </div>
                             )}
                           </div>
@@ -256,26 +303,29 @@ export default function EventsTable({
       )}
 
       {/* Pagination Controls */}
-      <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 text-xs text-zinc-400 font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 text-xs text-muted">
         <span>
-          Showing page {page} of {totalPages} ({total} events)
+          Showing page <span className="font-mono font-tabular text-ink">{page}</span> of{' '}
+          <span className="font-mono font-tabular text-ink">{totalPages}</span> ({total} events)
         </span>
-        <div className="flex items-center gap-1 font-mono">
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page <= 1}
-            className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#141824] px-2.5 py-1 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-30 transition"
+            className="inline-flex h-8 items-center gap-1 rounded-control border border-rule bg-paper-3 px-3 text-xs font-medium text-ink-2 hover:bg-paper-hover hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>Prev</span>
           </button>
           <button
+            type="button"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page >= totalPages}
-            className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#141824] px-2.5 py-1 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-30 transition"
+            className="inline-flex h-8 items-center gap-1 rounded-control border border-rule bg-paper-3 px-3 text-xs font-medium text-ink-2 hover:bg-paper-hover hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
             <span>Next</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           </button>
         </div>
       </div>

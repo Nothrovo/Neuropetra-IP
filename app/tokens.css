@@ -1,0 +1,172 @@
+:root {
+  color-scheme: light;
+
+  /* Mint Breeze — Light Default Surfaces & Ink (OKLCH, hue 158-168) */
+  --theme-paper: oklch(97.8% 0.016 158);
+  --theme-paper-2: oklch(99.3% 0.005 160);
+  --theme-paper-3: oklch(94.8% 0.026 158);
+  --theme-paper-hover: oklch(91.8% 0.038 158);
+  --theme-mint-tint: oklch(93.2% 0.052 158);
+
+  --theme-ink: oklch(24.5% 0.042 168);
+  --theme-ink-2: oklch(38.5% 0.032 168);
+  --theme-muted: oklch(49.5% 0.022 168);
+
+  --theme-rule: oklch(87.2% 0.030 160);
+  --theme-rule-strong: oklch(74.5% 0.048 160);
+  --theme-field-border: oklch(64.0% 0.042 164);
+
+  --theme-accent: oklch(51.5% 0.108 166);
+  --theme-accent-hover: oklch(45.5% 0.104 166);
+  --theme-accent-bright: oklch(77.5% 0.145 164);
+  --theme-accent-ink: oklch(98.8% 0.008 160);
+  --theme-focus: oklch(51.5% 0.115 166);
+
+  --theme-shadow-card: 0 1px 3px oklch(25% 0.03 166 / 0.06);
+
+  /* Threat Semantic Tokens — Light */
+  --theme-threat-critical: oklch(49% 0.195 25);
+  --theme-threat-critical-bg: oklch(95.5% 0.028 22);
+  --theme-threat-critical-border: oklch(82% 0.085 24);
+  --theme-threat-critical-bar: oklch(56% 0.21 25);
+
+  --theme-threat-suspicious: oklch(47% 0.135 68);
+  --theme-threat-suspicious-bg: oklch(96% 0.032 82);
+  --theme-threat-suspicious-border: oklch(83% 0.088 78);
+  --theme-threat-suspicious-bar: oklch(68% 0.155 72);
+
+  --theme-threat-low: oklch(47% 0.125 232);
+  --theme-threat-low-bg: oklch(95.5% 0.024 228);
+  --theme-threat-low-border: oklch(83% 0.065 228);
+
+  --theme-threat-clean: oklch(45% 0.115 160);
+  --theme-threat-clean-bg: oklch(95% 0.034 158);
+  --theme-threat-clean-border: oklch(82% 0.078 160);
+  --theme-threat-clean-bar: oklch(60% 0.13 162);
+
+  /* Spacing, Motion & Layer Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  /* Dark Pine/Mint — Night-Shift SOC Mode */
+  --theme-paper: oklch(14.5% 0.018 166);
+  --theme-paper-2: oklch(18.5% 0.022 166);
+  --theme-paper-3: oklch(22.5% 0.026 166);
+  --theme-paper-hover: oklch(26.5% 0.030 166);
+  --theme-mint-tint: oklch(26.0% 0.055 164);
+
+  --theme-ink: oklch(94.5% 0.016 158);
+  --theme-ink-2: oklch(81.5% 0.022 160);
+  --theme-muted: oklch(69.0% 0.024 162);
+
+  --theme-rule: oklch(29.5% 0.028 164);
+  --theme-rule-strong: oklch(40.5% 0.038 164);
+  --theme-field-border: oklch(46.0% 0.042 164);
+
+  --theme-accent: oklch(76.5% 0.135 164);
+  --theme-accent-hover: oklch(82.0% 0.130 162);
+  --theme-accent-bright: oklch(77.5% 0.145 164);
+  --theme-accent-ink: oklch(15.0% 0.035 168);
+  --theme-focus: oklch(78.5% 0.140 164);
+
+  --theme-shadow-card: none;
+
+  /* Threat Semantic Tokens — Dark */
+  --theme-threat-critical: oklch(74% 0.175 24);
+  --theme-threat-critical-bg: oklch(24% 0.055 24);
+  --theme-threat-critical-border: oklch(42% 0.11 24);
+  --theme-threat-critical-bar: oklch(65% 0.19 25);
+
+  --theme-threat-suspicious: oklch(80% 0.145 78);
+  --theme-threat-suspicious-bg: oklch(25% 0.045 76);
+  --theme-threat-suspicious-border: oklch(44% 0.095 76);
+  --theme-threat-suspicious-bar: oklch(75% 0.15 76);
+
+  --theme-threat-low: oklch(77% 0.115 228);
+  --theme-threat-low-bg: oklch(24% 0.04 228);
+  --theme-threat-low-border: oklch(42% 0.08 228);
+
+  --theme-threat-clean: oklch(78% 0.13 162);
+  --theme-threat-clean-bg: oklch(24% 0.048 162);
+  --theme-threat-clean-border: oklch(42% 0.09 162);
+  --theme-threat-clean-bar: oklch(70% 0.14 162);
+}
+
+@theme inline {
+  --color-paper: var(--theme-paper);
+  --color-paper-2: var(--theme-paper-2);
+  --color-paper-3: var(--theme-paper-3);
+  --color-paper-hover: var(--theme-paper-hover);
+  --color-mint-tint: var(--theme-mint-tint);
+
+  --color-ink: var(--theme-ink);
+  --color-ink-2: var(--theme-ink-2);
+  --color-muted: var(--theme-muted);
+
+  --color-rule: var(--theme-rule);
+  --color-rule-strong: var(--theme-rule-strong);
+  --color-field-border: var(--theme-field-border);
+
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-bright: var(--theme-accent-bright);
+  --color-accent-ink: var(--theme-accent-ink);
+  --color-focus: var(--theme-focus);
+
+  --color-threat-critical: var(--theme-threat-critical);
+  --color-threat-critical-bg: var(--theme-threat-critical-bg);
+  --color-threat-critical-border: var(--theme-threat-critical-border);
+  --color-threat-critical-bar: var(--theme-threat-critical-bar);
+
+  --color-threat-suspicious: var(--theme-threat-suspicious);
+  --color-threat-suspicious-bg: var(--theme-threat-suspicious-bg);
+  --color-threat-suspicious-border: var(--theme-threat-suspicious-border);
+  --color-threat-suspicious-bar: var(--theme-threat-suspicious-bar);
+
+  --color-threat-low: var(--theme-threat-low);
+  --color-threat-low-bg: var(--theme-threat-low-bg);
+  --color-threat-low-border: var(--theme-threat-low-border);
+
+  --color-threat-clean: var(--theme-threat-clean);
+  --color-threat-clean-bg: var(--theme-threat-clean-bg);
+  --color-threat-clean-border: var(--theme-threat-clean-border);
+  --color-threat-clean-bar: var(--theme-threat-clean-bar);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+
+  --shadow-card: var(--theme-shadow-card);
+}

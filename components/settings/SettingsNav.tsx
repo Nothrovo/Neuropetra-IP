@@ -24,8 +24,8 @@ export function SettingsNav() {
   ];
 
   return (
-    <div className="border-b border-white/[0.08] pb-1">
-      <nav className="flex space-x-2" aria-label="Settings Tabs">
+    <div className="border-b border-rule">
+      <nav className="flex gap-2 overflow-x-auto" aria-label="Settings Tabs">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = pathname === tab.href;
@@ -34,15 +34,16 @@ export function SettingsNav() {
               key={tab.href}
               href={tab.href}
               aria-current={active ? 'page' : undefined}
-              className={`group flex items-center gap-2 rounded-t-lg border-b-2 px-4 py-2.5 text-xs font-medium transition ${
+              className={`group flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 active
-                  ? 'border-indigo-500 bg-white/[0.04] text-white shadow-sm'
-                  : 'border-transparent text-zinc-400 hover:border-zinc-700 hover:bg-white/[0.02] hover:text-zinc-200'
+                  ? 'border-accent bg-mint-tint/45 text-accent font-semibold rounded-t-control'
+                  : 'border-transparent text-ink-2 hover:border-rule-strong hover:bg-paper-3/60 hover:text-ink rounded-t-control'
               }`}
             >
               <Icon
-                className={`h-4 w-4 transition ${
-                  active ? 'text-indigo-400' : 'text-zinc-500 group-hover:text-zinc-300'
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 transition-colors ${
+                  active ? 'text-accent' : 'text-muted group-hover:text-ink'
                 }`}
               />
               <span>{tab.label}</span>

@@ -1,12 +1,30 @@
 import type { Metadata } from 'next';
+import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Providers from '@/components/Providers';
 import Navbar from '@/components/Navbar';
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Neuropetra IP — SOC Threat Intelligence & Abuse Investigation',
   description: 'Internal threat intelligence lookup and attack telemetry for SOC analysts',
 };
+
+const themeInitScript =
+  "try{if(localStorage.getItem('neuropetra-theme')==='dark')document.documentElement.dataset.mode='dark'}catch{}";
 
 export default function RootLayout({
   children,
@@ -14,15 +32,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark h-full antialiased">
-      <body className="min-h-screen bg-[#090a0f] text-[#f4f5f7] flex flex-col font-sans selection:bg-white/10 selection:text-white">
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-paper text-ink flex flex-col font-sans">
         <Providers>
           <Navbar />
           <main className="flex-1 w-full">{children}</main>
-          <footer className="border-t border-white/[0.06] bg-[#090a0f] py-3.5 text-center text-xs text-zinc-500">
-            <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
-              <span className="font-mono text-[11px] text-zinc-400">ACAD CSIRT / SGU SOC Threat Intel Core</span>
-              <span className="text-[11px] text-zinc-600">PostgreSQL abuseip &bull; Read-Only Telemetry View</span>
+          <footer className="border-t border-rule bg-paper-2 py-3.5 text-xs text-muted">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+              <span className="font-medium text-ink-2">ACAD CSIRT / SGU SOC Threat Intel Core</span>
+              <span className="text-xs text-muted">PostgreSQL abuseip, Read-Only Telemetry View</span>
             </div>
           </footer>
         </Providers>

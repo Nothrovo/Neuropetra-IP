@@ -40,9 +40,14 @@ export default function InvestigationResults({
   const [notice, setNotice] = useState('');
 
   const sortedResults = useMemo(() => sortInvestigationResults(results), [results]);
-  const exportRows = scope === 'selected' ? sortedResults.filter(row => selected.includes(row.ip)) : sortedResults;
+  const exportRows =
+    scope === 'selected'
+      ? sortedResults.filter((row) => selected.includes(row.ip))
+      : sortedResults;
   const toggle = (ip: string) =>
-    onSelectionChange(selected.includes(ip) ? selected.filter(value => value !== ip) : [...selected, ip]);
+    onSelectionChange(
+      selected.includes(ip) ? selected.filter((value) => value !== ip) : [...selected, ip]
+    );
 
   const exportDisabled = disabled || !canExport || !exportRows.length;
   const content = () => exportInvestigationResults(exportRows, format);
@@ -66,8 +71,8 @@ export default function InvestigationResults({
   const renderVerdictBadge = (row: InvestigationResult) => {
     if (isLocalIndicator(row)) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-xs font-medium text-zinc-400">
-          <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 rounded-control border border-rule bg-paper-3 px-2 py-0.5 text-xs font-medium text-ink-2">
+          <HelpCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           <span>Local</span>
           <span className="sr-only"> / Local</span>
         </span>
@@ -79,8 +84,8 @@ export default function InvestigationResults({
 
     if (verdict === 'Malicious') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-400">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 rounded-control border border-threat-critical-border bg-threat-critical-bg px-2.5 py-1 text-xs font-semibold text-threat-critical">
+          <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           <span>Malicious ({score != null ? `${score}%` : 'Unknown'})</span>
           <span className="sr-only"> / {verdict}</span>
         </span>
@@ -89,8 +94,8 @@ export default function InvestigationResults({
 
     if (verdict === 'Suspicious') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-400">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+        <span className="inline-flex items-center gap-1.5 rounded-control border border-threat-suspicious-border bg-threat-suspicious-bg px-2.5 py-1 text-xs font-semibold text-threat-suspicious">
+          <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           <span>Suspicious ({score != null ? `${score}%` : 'Unknown'})</span>
           <span className="sr-only"> / {verdict}</span>
         </span>
@@ -98,20 +103,22 @@ export default function InvestigationResults({
     }
 
     if (verdict === 'Low risk') {
-      const isZero = (score === 0 || score == null);
+      const isZero = score === 0 || score == null;
       const label = isZero ? 'Benign' : 'Low risk';
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span>{label} ({score != null ? `${score}%` : '0%'})</span>
+        <span className="inline-flex items-center gap-1.5 rounded-control border border-threat-clean-border bg-threat-clean-bg px-2.5 py-1 text-xs font-semibold text-threat-clean">
+          <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>
+            {label} ({score != null ? `${score}%` : '0%'})
+          </span>
           <span className="sr-only"> / {verdict}</span>
         </span>
       );
     }
 
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-xs font-medium text-zinc-400">
-        <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 rounded-control border border-rule bg-paper-3 px-2 py-0.5 text-xs font-medium text-muted">
+        <HelpCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
         <span>Unknown</span>
         <span className="sr-only"> / Unknown</span>
       </span>
@@ -120,42 +127,66 @@ export default function InvestigationResults({
 
   const renderStatusBadge = (row: InvestigationResult) => {
     if (isLocalIndicator(row)) {
-      return <span className="rounded bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-400 border border-zinc-700">Local</span>;
+      return (
+        <span className="rounded-control bg-paper-3 px-2 py-0.5 text-[11px] font-medium text-ink-2 border border-rule">
+          Local
+        </span>
+      );
     }
     if (row.found === false) {
-      return <span className="rounded bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-400 border border-zinc-700">Local miss</span>;
+      return (
+        <span className="rounded-control bg-paper-3 px-2 py-0.5 text-[11px] font-medium text-muted border border-rule">
+          Local miss
+        </span>
+      );
     }
     if (row.status === 'enriched') {
-      return <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium text-indigo-300 border border-indigo-500/30">enriched</span>;
+      return (
+        <span className="rounded-control bg-mint-tint px-2 py-0.5 text-[11px] font-medium text-accent border border-rule-strong">
+          enriched
+        </span>
+      );
     }
     if (row.status === 'cached') {
-      return <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/30">cached</span>;
+      return (
+        <span className="rounded-control bg-threat-low-bg px-2 py-0.5 text-[11px] font-medium text-threat-low border border-threat-low-border">
+          cached
+        </span>
+      );
     }
     if (row.found) {
-      return <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300 border border-emerald-500/30">Local hit</span>;
+      return (
+        <span className="rounded-control bg-threat-clean-bg px-2 py-0.5 text-[11px] font-medium text-threat-clean border border-threat-clean-border">
+          Local hit
+        </span>
+      );
     }
-    return <span className="rounded bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-400">{row.status ?? 'Unknown'}</span>;
+    return (
+      <span className="rounded-control bg-paper-3 px-2 py-0.5 text-[11px] font-medium text-muted border border-rule">
+        {row.status ?? 'Unknown'}
+      </span>
+    );
   };
 
   return (
     <section className="space-y-4" aria-label="Investigation results">
       {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-white">Investigation Results</h2>
-          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-mono text-zinc-300">
-            {results.length} indicators
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-base font-semibold text-ink">Investigation Results</h2>
+          <span className="rounded-pill bg-mint-tint px-2.5 py-0.5 text-xs font-medium text-accent">
+            <span className="font-mono font-tabular">{results.length}</span> indicators
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="flex items-center gap-1.5 text-zinc-400">
-            Format
+          <label className="flex items-center gap-1.5 text-ink-2">
+            <span>Format</span>
             <select
               aria-label="Export format"
               value={format}
-              onChange={e => setFormat(e.target.value as typeof format)}
-              className="rounded-md border border-white/10 bg-[#141824] px-2.5 py-1.5 text-zinc-200 focus:border-indigo-500 focus:outline-none"
+              onChange={(e) => setFormat(e.target.value as typeof format)}
+              className="h-8 rounded-control border border-field-border bg-paper-2 px-2.5 text-ink"
             >
               <option value="csv">CSV (.csv)</option>
               <option value="tsv">TSV / Excel (.tsv)</option>
@@ -165,13 +196,13 @@ export default function InvestigationResults({
             </select>
           </label>
 
-          <label className="flex items-center gap-1.5 text-zinc-400">
-            Scope
+          <label className="flex items-center gap-1.5 text-ink-2">
+            <span>Scope</span>
             <select
               aria-label="Export scope"
               value={scope}
-              onChange={e => setScope(e.target.value as typeof scope)}
-              className="rounded-md border border-white/10 bg-[#141824] px-2.5 py-1.5 text-zinc-200 focus:border-indigo-500 focus:outline-none"
+              onChange={(e) => setScope(e.target.value as typeof scope)}
+              className="h-8 rounded-control border border-field-border bg-paper-2 px-2.5 text-ink"
             >
               <option value="all">All results</option>
               <option value="selected">Selected ({selected.length})</option>
@@ -179,12 +210,12 @@ export default function InvestigationResults({
           </label>
 
           {/* Quick Copy Buttons */}
-          <div className="inline-flex rounded-md border border-white/10 bg-white/5 p-0.5">
+          <div className="inline-flex rounded-control border border-rule bg-paper-3 p-0.5">
             <button
               type="button"
               disabled={exportDisabled}
               onClick={() => copySpecificFormat('tsv', 'TSV')}
-              className="rounded px-2 py-1 text-[11px] font-mono text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-40"
+              className="rounded-control px-2.5 py-1 text-xs font-medium text-ink-2 hover:bg-paper-2 hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
               title="Copy as TSV for Excel / Spreadsheet paste"
             >
               Copy TSV
@@ -193,7 +224,7 @@ export default function InvestigationResults({
               type="button"
               disabled={exportDisabled}
               onClick={() => copySpecificFormat('md', 'IoC Markdown Report')}
-              className="rounded px-2 py-1 text-[11px] font-mono text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-40 border-l border-white/10"
+              className="rounded-control px-2.5 py-1 text-xs font-medium text-ink-2 hover:bg-paper-2 hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed border-l border-rule whitespace-nowrap transition-colors"
               title="Copy as formatted IoC Markdown Report table"
             >
               Copy .md IoC
@@ -205,7 +236,12 @@ export default function InvestigationResults({
             disabled={exportDisabled}
             onClick={() => {
               const ext = format === 'csv' ? 'csv' : format === 'tsv' ? 'tsv' : 'md';
-              const mime = format === 'csv' ? 'text/csv;charset=utf-8' : format === 'tsv' ? 'text/tab-separated-values;charset=utf-8' : 'text/markdown;charset=utf-8';
+              const mime =
+                format === 'csv'
+                  ? 'text/csv;charset=utf-8'
+                  : format === 'tsv'
+                  ? 'text/tab-separated-values;charset=utf-8'
+                  : 'text/markdown;charset=utf-8';
               const url = URL.createObjectURL(new Blob([content()], { type: mime }));
               const link = document.createElement('a');
               link.href = url;
@@ -213,9 +249,9 @@ export default function InvestigationResults({
               link.click();
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}
-            className="flex items-center gap-1.5 rounded-md border border-white/10 bg-indigo-600/80 hover:bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1.5 rounded-control bg-accent hover:bg-accent-hover px-3.5 text-xs font-semibold text-accent-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>Download</span>
           </button>
 
@@ -236,148 +272,196 @@ export default function InvestigationResults({
                 setNotice('Clipboard unavailable. Use Download instead.');
               }
             }}
-            className="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-rule bg-paper-3 px-3 text-xs font-medium text-ink-2 hover:bg-paper-hover hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check aria-hidden="true" className="h-3.5 w-3.5 text-threat-clean shrink-0" />
+            ) : (
+              <Copy aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+            )}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>
 
-      {!canExport && <p className="text-xs text-amber-300">Export requires export permission.</p>}
-      {notice && <p role="status" className="text-xs text-zinc-400">{notice}</p>}
+      {!canExport && (
+        <p className="text-xs font-medium text-threat-suspicious">
+          Export requires export permission.
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="text-xs text-muted">
+          {notice}
+        </p>
+      )}
 
       {/* Results Table */}
-      <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0e111a] shadow-sm">
+      <div className="overflow-x-auto rounded-card border border-rule bg-paper-2 shadow-card">
         <table className="w-full min-w-[1050px] text-left text-xs">
-          <thead className="border-b border-white/10 bg-white/[0.02] text-zinc-400">
+          <thead className="border-b border-rule bg-paper-3 text-ink-2">
             <tr>
               <th className="p-3.5">
                 <input
                   type="checkbox"
                   aria-label="Select all results"
                   disabled={disabled || !sortedResults.length}
-                  checked={sortedResults.length > 0 && sortedResults.every(row => selected.includes(row.ip))}
-                  onChange={e => onSelectionChange(e.target.checked ? sortedResults.map(row => row.ip) : [])}
-                  className="rounded border-zinc-700 bg-zinc-900 text-indigo-500"
+                  checked={
+                    sortedResults.length > 0 &&
+                    sortedResults.every((row) => selected.includes(row.ip))
+                  }
+                  onChange={(e) =>
+                    onSelectionChange(e.target.checked ? sortedResults.map((row) => row.ip) : [])
+                  }
+                  className="h-4 w-4 rounded accent-accent"
                 />
               </th>
-              <th scope="col" className="p-3.5 font-medium">IP / evidence</th>
-              <th scope="col" className="p-3.5 font-medium">Status</th>
-              <th scope="col" className="p-3.5 font-medium">Provider score</th>
-              <th scope="col" className="p-3.5 font-medium">Local alerts</th>
-              <th scope="col" className="p-3.5 font-medium">Composite / verdict</th>
-              <th scope="col" className="p-3.5 font-medium">Country / ISP</th>
-              <th scope="col" className="p-3.5 font-medium">Source / freshness</th>
-              <th scope="col" className="p-3.5 font-medium">Persistence / error</th>
+              <th scope="col" className="p-3.5 font-medium">
+                IP / evidence
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Status
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Provider score
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Local alerts
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Composite / verdict
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Country / ISP
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Source / freshness
+              </th>
+              <th scope="col" className="p-3.5 font-medium">
+                Persistence / error
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.06]">
-            {sortedResults.map(row => (
-              <tr key={row.ip} className="transition hover:bg-white/[0.02]">
-                <td className="p-3.5">
-                  <input
-                    type="checkbox"
-                    aria-label={`Select ${row.ip}`}
-                    checked={selected.includes(row.ip)}
-                    disabled={disabled}
-                    onChange={() => toggle(row.ip)}
-                    className="rounded border-zinc-700 bg-zinc-900 text-indigo-500"
-                  />
-                </td>
-                <td className="p-3.5 font-mono">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/ip/${encodeURIComponent(row.ip)}`}
-                      className="font-semibold text-indigo-400 hover:text-indigo-300 underline decoration-indigo-400/40 underline-offset-4"
-                    >
-                      {row.ip}
-                    </Link>
-                    {isLocalIndicator(row) && (
-                      <span className="rounded bg-zinc-800/90 px-1.5 py-0.5 text-[10px] font-sans font-medium text-zinc-400 border border-zinc-700/70">
-                        Local
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td className="p-3.5">{renderStatusBadge(row)}</td>
-                <td className="p-3.5">
-                  {row.abuseScore == null ? (
-                    <span className="text-zinc-500">Unknown</span>
-                  ) : (
-                    <div>
-                      <span
-                        className={`font-mono font-bold ${
-                          row.abuseScore >= 75
-                            ? 'text-red-400'
-                            : row.abuseScore >= 25
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
-                        }`}
+          <tbody className="divide-y divide-rule">
+            {sortedResults.map((row) => {
+              const barRatio =
+                row.abuseScore != null ? Math.max(0.04, Math.min(1, row.abuseScore / 100)) : 0;
+              return (
+                <tr key={row.ip} className="transition-colors hover:bg-paper-3/60">
+                  <td className="p-3.5">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${row.ip}`}
+                      checked={selected.includes(row.ip)}
+                      disabled={disabled}
+                      onChange={() => toggle(row.ip)}
+                      className="h-4 w-4 rounded accent-accent"
+                    />
+                  </td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/ip/${encodeURIComponent(row.ip)}`}
+                        className="font-mono font-semibold text-accent hover:text-accent-hover underline decoration-accent/40 underline-offset-4"
                       >
-                        {row.abuseScore}%
-                      </span>
-                      <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-zinc-800">
-                        <div
-                          className={`h-full ${
+                        {row.ip}
+                      </Link>
+                      {isLocalIndicator(row) && (
+                        <span className="rounded-control bg-paper-3 px-1.5 py-0.5 text-[11px] font-medium text-ink-2 border border-rule">
+                          Local
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="p-3.5">{renderStatusBadge(row)}</td>
+                  <td className="p-3.5">
+                    {row.abuseScore == null ? (
+                      <span className="text-muted">Unknown</span>
+                    ) : (
+                      <div>
+                        <span
+                          className={`font-mono font-bold font-tabular ${
                             row.abuseScore >= 75
-                              ? 'bg-red-500'
+                              ? 'text-threat-critical'
                               : row.abuseScore >= 25
-                              ? 'bg-amber-500'
-                              : 'bg-emerald-500'
+                              ? 'text-threat-suspicious'
+                              : 'text-threat-clean'
                           }`}
-                          style={{ width: `${Math.max(4, row.abuseScore)}%` }}
-                        />
+                        >
+                          {row.abuseScore}%
+                        </span>
+                        <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-pill bg-paper-3">
+                          <div
+                            className={`h-full w-full origin-left ${
+                              row.abuseScore >= 75
+                                ? 'bg-threat-critical-bar'
+                                : row.abuseScore >= 25
+                                ? 'bg-threat-suspicious-bar'
+                                : 'bg-threat-clean-bar'
+                            }`}
+                            style={{ transform: `scaleX(${barRatio})` }}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {row.vtMalicious != null && (
-                    <div className="mt-0.5 text-[10px] text-zinc-500">Cached VT detections: {row.vtMalicious}</div>
-                  )}
-                </td>
-                <td className="p-3.5 font-mono">
-                  {row.totalAlertCount ?? 'Not loaded'}
-                </td>
-                <td className="p-3.5">
-                  <div className="space-y-1">
-                    {renderVerdictBadge(row)}
-                    {row.scoreContext === 'reputation-only' && (
-                      <div className="text-[10px] text-zinc-500">Reputation only</div>
                     )}
-                  </div>
-                </td>
-                <td className="p-3.5">
-                  <div className="font-medium text-zinc-200">{row.countryCode ?? 'Unknown'}</div>
-                  <div className="max-w-48 truncate text-[11px] text-zinc-400" title={row.isp ?? undefined}>
-                    {row.isp ?? 'Unknown'}
-                  </div>
-                </td>
-                <td className="p-3.5">
-                  <div className="text-zinc-300">{row.reputationSource ?? row.source ?? 'No reputation source'}</div>
-                  <div className="text-[11px] text-zinc-400">{investigationFreshness(row)}</div>
-                  {(row.checkedAt ?? row.reputationCheckedAt) && (
-                    <time className="text-[10px] text-zinc-500">{row.checkedAt ?? row.reputationCheckedAt}</time>
-                  )}
-                </td>
-                <td className="max-w-64 p-3.5 text-[11px]">
-                  <span className={row.savedToDb ? 'text-emerald-400' : 'text-zinc-400'}>
-                    {row.savedToDb === false ? 'Not saved' : row.savedToDb ? 'Saved' : 'Read only'}
-                  </span>
-                  {row.error && (
-                    <div className="mt-1 text-amber-300">
-                      {isPersistenceWarning(row) && 'Persistence warning: '}
-                      {row.error}
+                    {row.vtMalicious != null && (
+                      <div className="mt-0.5 text-[11px] text-muted">
+                        Cached VT detections:{' '}
+                        <span className="font-mono font-tabular">{row.vtMalicious}</span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="p-3.5 font-mono font-tabular text-ink">
+                    {row.totalAlertCount ?? 'Not loaded'}
+                  </td>
+                  <td className="p-3.5">
+                    <div className="space-y-1">
+                      {renderVerdictBadge(row)}
+                      {row.scoreContext === 'reputation-only' && (
+                        <div className="text-[11px] text-muted">Reputation only</div>
+                      )}
                     </div>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="p-3.5">
+                    <div className="font-medium text-ink">{row.countryCode ?? 'Unknown'}</div>
+                    <div className="max-w-48 truncate text-[11px] text-muted" title={row.isp ?? undefined}>
+                      {row.isp ?? 'Unknown'}
+                    </div>
+                  </td>
+                  <td className="p-3.5">
+                    <div className="text-ink-2">
+                      {row.reputationSource ?? row.source ?? 'No reputation source'}
+                    </div>
+                    <div className="text-[11px] text-muted">{investigationFreshness(row)}</div>
+                    {(row.checkedAt ?? row.reputationCheckedAt) && (
+                      <time className="text-[11px] font-mono text-muted">
+                        {row.checkedAt ?? row.reputationCheckedAt}
+                      </time>
+                    )}
+                  </td>
+                  <td className="max-w-64 p-3.5 text-xs">
+                    <span className={row.savedToDb ? 'text-threat-clean font-medium' : 'text-muted'}>
+                      {row.savedToDb === false
+                        ? 'Not saved'
+                        : row.savedToDb
+                        ? 'Saved'
+                        : 'Read only'}
+                    </span>
+                    {row.error && (
+                      <div className="mt-1 text-threat-suspicious">
+                        {isPersistenceWarning(row) && 'Persistence warning: '}
+                        {row.error}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
       {!results.length && (
-        <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-500">
+        <div className="rounded-card border border-dashed border-rule-strong bg-paper-2 p-8 text-center text-sm text-muted">
           Submit indicators above to inspect local evidence or execute live reputation enrichment.
         </div>
       )}

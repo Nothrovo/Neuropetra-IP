@@ -2,37 +2,38 @@
 
 import React from 'react';
 import { groupTechniquesByTactic, MITRE_TACTICS } from '@/lib/mitre-matrix';
-import { ExternalLink, Shield, ArrowRight } from 'lucide-react';
+import { ExternalLink, Shield, ChevronRight } from 'lucide-react';
 
 export default function MitreHeatmap({ techniques }: { techniques: string[] }) {
   if (!techniques || techniques.length === 0) {
     return (
-      <div className="rounded-xl border border-white/[0.08] bg-[#0e111a] p-6 text-center">
-        <Shield className="mx-auto h-7 w-7 text-zinc-600 mb-2 opacity-50" />
-        <p className="text-xs text-zinc-400">No MITRE ATT&CK techniques associated with this activity.</p>
+      <div className="rounded-card border border-rule bg-paper-2 p-6 text-center shadow-card">
+        <Shield aria-hidden="true" className="mx-auto h-7 w-7 text-muted mb-2 opacity-60" />
+        <p className="text-xs text-muted">
+          No MITRE ATT&amp;CK techniques associated with this activity.
+        </p>
       </div>
     );
   }
 
   const grouped = groupTechniquesByTactic(techniques);
-  // Sort tactics by their canonical enterprise kill chain order
   const tacticsList = Object.values(grouped).sort((a, b) => a.tactic.order - b.tactic.order);
-
-  // All 14 tactics for pipeline visualization
   const allOrderedTactics = Object.values(MITRE_TACTICS).sort((a, b) => a.order - b.order);
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#0e111a] p-5 space-y-4">
+    <div className="rounded-card border border-rule bg-paper-2 p-5 space-y-4 shadow-card">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-rule pb-3">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
-            <span>MITRE ATT&CK&reg; Matrix Alignment</span>
-            <span className="rounded bg-white/[0.06] px-2 py-0.5 text-[10px] font-mono text-zinc-300 border border-white/[0.08]">
-              {techniques.length} Techniques Detected
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink">
+              MITRE ATT&amp;CK&reg; Matrix Alignment
+            </h3>
+            <span className="rounded-pill bg-mint-tint px-2.5 py-0.5 text-xs font-medium text-accent">
+              <span className="font-mono font-tabular">{techniques.length}</span> Techniques Detected
             </span>
-          </h3>
-          <p className="text-[11px] text-zinc-400">
+          </div>
+          <p className="text-xs text-muted mt-0.5">
             Enterprise attack sequence ordered sequentially across the cyber kill chain
           </p>
         </div>
@@ -40,74 +41,68 @@ export default function MitreHeatmap({ techniques }: { techniques: string[] }) {
 
       {/* Kill Chain Pipeline Strip */}
       <div className="overflow-x-auto pb-1">
-        <div className="flex items-center gap-1 min-w-[700px] text-[10px] font-mono">
+        <div className="flex items-center gap-1 min-w-[740px] text-xs">
           {allOrderedTactics.map((t, idx) => {
             const isHit = Boolean(grouped[t.id]);
             const isLast = idx === allOrderedTactics.length - 1;
             return (
               <React.Fragment key={t.id}>
                 <div
-                  className={`flex-1 rounded px-2 py-1.5 text-center transition truncate border ${
+                  className={`flex-1 rounded-control px-2 py-1.5 text-center truncate border ${
                     isHit
-                      ? 'bg-amber-950/40 border-amber-700/60 text-amber-300 font-semibold'
-                      : 'bg-[#141824]/50 border-white/[0.04] text-zinc-500'
+                      ? 'bg-threat-suspicious-bg border-threat-suspicious-border text-threat-suspicious font-semibold'
+                      : 'bg-paper-3 border-transparent text-muted'
                   }`}
                   title={`${t.name} (${t.id})`}
                 >
-                  <span className="block text-[8px] opacity-60">#{t.order}</span>
-                  <span className="truncate block font-sans text-[10px]">{t.name}</span>
+                  <span className="block font-mono text-[10px] opacity-75">#{t.order}</span>
+                  <span className="truncate block text-[11px]">{t.name}</span>
                 </div>
-                {!isLast && <ArrowRight className="h-3 w-3 shrink-0 text-zinc-700" />}
+                {!isLast && (
+                  <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 text-muted" />
+                )}
               </React.Fragment>
             );
           })}
         </div>
       </div>
 
-      {/* Detected Tactics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+      {/* Detected Tactics Wells (Flat borderless wells with hairline-divided technique items) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
         {tacticsList.map(({ tactic, techniques: techList }) => (
           <div
             key={tactic.id}
-            className="rounded-lg border border-white/[0.08] bg-[#141824] p-3.5 flex flex-col justify-between space-y-2.5"
+            className="rounded-control bg-paper-3 p-4 flex flex-col justify-between space-y-2.5"
           >
             {/* Tactic Header */}
-            <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-              <span className="text-xs font-semibold text-zinc-200 tracking-wide">
-                {tactic.name}
-              </span>
-              <span className="text-[10px] font-mono text-zinc-500">
-                {tactic.id} &bull; Step {tactic.order}
+            <div className="flex items-center justify-between border-b border-rule pb-2">
+              <span className="text-xs font-semibold text-ink">{tactic.name}</span>
+              <span className="text-[11px] text-muted font-mono">
+                {tactic.id} (Step {tactic.order})
               </span>
             </div>
 
             {/* Techniques */}
-            <div className="space-y-2">
+            <div className="divide-y divide-rule">
               {techList.map((tech) => (
-                <div
-                  key={tech.id}
-                  className="rounded border border-white/[0.06] bg-[#0e111a] p-2.5 hover:border-white/[0.14] transition space-y-1"
-                >
+                <div key={tech.id} className="py-2 first:pt-0 last:pb-0 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-amber-400">
+                    <span className="font-mono text-xs font-bold text-threat-suspicious">
                       {tech.id}
                     </span>
                     <a
                       href={tech.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-zinc-500 hover:text-zinc-300 transition"
+                      className="text-muted hover:text-accent transition-colors"
                       title="View on attack.mitre.org"
+                      aria-label={`View ${tech.id} on attack.mitre.org`}
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                     </a>
                   </div>
-                  <p className="text-[11px] font-medium text-zinc-200 font-sans">
-                    {tech.name}
-                  </p>
-                  <p className="text-[10px] text-zinc-400 font-sans line-clamp-2">
-                    {tech.description}
-                  </p>
+                  <p className="text-xs font-medium text-ink">{tech.name}</p>
+                  <p className="text-[11px] text-ink-2 line-clamp-2">{tech.description}</p>
                 </div>
               ))}
             </div>

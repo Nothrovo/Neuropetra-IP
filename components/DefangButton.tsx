@@ -19,21 +19,22 @@ export default function DefangButton({ ip }: { ip: string }) {
   }
 
   return (
-    <div className="inline-flex items-center gap-1 font-mono text-[11px]">
+    <div className="inline-flex items-center gap-1.5 text-xs">
       {/* Copy standard IP */}
       <button
+        type="button"
         onClick={() => copyToClipboard(ip, 'raw')}
-        className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#141824] px-2 py-0.5 text-zinc-300 hover:bg-white/[0.06] hover:text-white transition"
+        className="inline-flex items-center gap-1 rounded-control border border-rule bg-paper-3 px-2.5 py-1 text-ink-2 transition-colors hover:bg-paper-hover hover:text-ink whitespace-nowrap"
         title="Copy raw IP"
       >
         {copiedType === 'raw' ? (
           <>
-            <Check className="h-3 w-3 text-emerald-400" />
-            <span className="text-emerald-400">Copied</span>
+            <Check aria-hidden="true" className="h-3 w-3 text-threat-clean shrink-0" />
+            <span className="text-threat-clean font-medium">Copied</span>
           </>
         ) : (
           <>
-            <Copy className="h-3 w-3 text-zinc-500" />
+            <Copy aria-hidden="true" className="h-3 w-3 text-muted shrink-0" />
             <span>Copy</span>
           </>
         )}
@@ -41,18 +42,19 @@ export default function DefangButton({ ip }: { ip: string }) {
 
       {/* Copy defanged IP */}
       <button
+        type="button"
         onClick={() => copyToClipboard(defangedIp, 'defanged')}
-        className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#141824] px-2 py-0.5 text-zinc-300 hover:bg-white/[0.06] hover:text-white transition"
+        className="inline-flex items-center gap-1 rounded-control border border-rule bg-paper-3 px-2.5 py-1 text-ink-2 transition-colors hover:bg-paper-hover hover:text-ink whitespace-nowrap"
         title={`Copy defanged: ${defangedIp}`}
       >
         {copiedType === 'defanged' ? (
           <>
-            <Check className="h-3 w-3 text-emerald-400" />
-            <span className="text-emerald-400">Defanged</span>
+            <Check aria-hidden="true" className="h-3 w-3 text-threat-clean shrink-0" />
+            <span className="text-threat-clean font-medium">Defanged</span>
           </>
         ) : (
           <>
-            <ShieldCheck className="h-3 w-3 text-zinc-500" />
+            <ShieldCheck aria-hidden="true" className="h-3 w-3 text-muted shrink-0" />
             <span>Defang</span>
           </>
         )}

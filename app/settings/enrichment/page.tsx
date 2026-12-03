@@ -21,7 +21,10 @@ export default function EnrichmentSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -75,7 +78,10 @@ export default function EnrichmentSettingsPage() {
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || 'Failed to save configuration');
 
-      setMessage({ type: 'success', text: result.message || 'Configuration updated successfully.' });
+      setMessage({
+        type: 'success',
+        text: result.message || 'Configuration updated successfully.',
+      });
       setIsEditingKey(false);
       setApiKey('');
       setStatus(result);
@@ -113,13 +119,15 @@ export default function EnrichmentSettingsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 text-zinc-100">
-      {/* Header & Breadcrumb */}
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 text-ink font-sans">
+      {/* Header */}
       <div>
-        <p className="text-xs font-mono uppercase tracking-wider text-zinc-500">Settings / Administrator</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">External Enrichment &amp; Threat Intelligence</h1>
-        <p className="mt-1.5 text-sm text-zinc-400">
-          Manage AbuseIPDB API key and server-side reputation lookups. Lookups are securely executed by the backend and cached locally for 7 days.
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          External Enrichment &amp; Threat Intelligence
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Manage AbuseIPDB API key and server-side reputation lookups. Lookups are securely executed
+          by the backend and cached locally for 7 days.
         </p>
       </div>
 
@@ -130,56 +138,54 @@ export default function EnrichmentSettingsPage() {
       {message && (
         <div
           role="status"
-          className={`flex items-start gap-3 rounded-lg border p-4 text-xs font-medium ${
+          className={`flex items-start gap-3 rounded-card border p-4 text-xs font-medium ${
             message.type === 'success'
-              ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-              : 'border-red-500/20 bg-red-500/10 text-red-400'
+              ? 'border-threat-clean-border bg-threat-clean-bg text-threat-clean'
+              : 'border-threat-critical-border bg-threat-critical-bg text-threat-critical'
           }`}
         >
           {message.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
           ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
           )}
           <span>{message.text}</span>
         </div>
       )}
 
-      {/* Main Configuration Card */}
+      {/* Main Configuration Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left 2 Cols: Form */}
         <div className="space-y-6 lg:col-span-2">
-          <form onSubmit={handleSave} className="space-y-6 rounded-xl border border-white/[0.08] bg-[#0e111a] p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <form
+            onSubmit={handleSave}
+            className="space-y-6 rounded-card border border-rule bg-paper-2 p-6 shadow-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4">
               <div>
-                <h2 className="text-base font-semibold text-white">AbuseIPDB Integration</h2>
-                <p className="text-xs text-zinc-400">Query global unicast IP reputation scores and malicious report telemetry.</p>
+                <h2 className="text-base font-semibold text-ink">AbuseIPDB Integration</h2>
+                <p className="text-xs text-muted mt-0.5">
+                  Query global unicast IP reputation scores and malicious report telemetry.
+                </p>
               </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    status?.enabled && status?.hasKey
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                      : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      status?.enabled && status?.hasKey ? 'bg-emerald-400' : 'bg-zinc-500'
-                    }`}
-                  />
-                  {status?.enabled && status?.hasKey ? 'Active' : 'Disabled'}
-                </span>
-              </div>
+              <span
+                className={`inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium border ${
+                  status?.enabled && status?.hasKey
+                    ? 'bg-threat-clean-bg text-threat-clean border-threat-clean-border'
+                    : 'bg-paper-3 text-muted border-rule'
+                }`}
+              >
+                {status?.enabled && status?.hasKey ? 'Active' : 'Disabled'}
+              </span>
             </div>
 
             {/* Toggle Enable */}
             <div className="flex items-start justify-between gap-4">
               <div>
-                <label htmlFor="enrichment-toggle" className="text-sm font-medium text-zinc-200">
+                <label htmlFor="enrichment-toggle" className="text-sm font-medium text-ink">
                   Enable External Enrichment
                 </label>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-muted mt-0.5">
                   Allow SOC analysts to query AbuseIPDB for live reputation scoring.
                 </p>
               </div>
@@ -188,14 +194,16 @@ export default function EnrichmentSettingsPage() {
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-indigo-500 focus:ring-indigo-500"
+                className="mt-1 h-4 w-4 rounded accent-accent"
               />
             </div>
 
             {/* API Key Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-zinc-200">AbuseIPDB API Key</label>
+                <label htmlFor="abuseipdb-key" className="text-sm font-medium text-ink">
+                  AbuseIPDB API Key
+                </label>
                 {status?.hasKey && !isEditingKey && (
                   <button
                     type="button"
@@ -203,7 +211,7 @@ export default function EnrichmentSettingsPage() {
                       setIsEditingKey(true);
                       setApiKey('');
                     }}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 underline"
+                    className="text-xs font-medium text-accent hover:text-accent-hover underline"
                   >
                     Change Key
                   </button>
@@ -211,33 +219,45 @@ export default function EnrichmentSettingsPage() {
               </div>
 
               {status?.hasKey && !isEditingKey ? (
-                <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#090a0f] px-3.5 py-2.5 font-mono text-xs text-zinc-300">
-                  <span>{status.maskedKey}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-                    Source: {status.source}
-                  </span>
+                <div className="flex items-center justify-between rounded-control border border-rule bg-paper-3 px-3.5 py-2.5 text-xs text-ink">
+                  <span className="font-mono">{status.maskedKey}</span>
+                  <span className="text-xs text-muted">Source: {status.source}</span>
                 </div>
               ) : (
                 <div className="relative">
                   <input
+                    id="abuseipdb-key"
                     type={showKey ? 'text' : 'password'}
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
                     placeholder="Enter AbuseIPDB API key (e.g. 80-character hex token)…"
-                    className="w-full rounded-lg border border-white/10 bg-[#090a0f] px-3.5 py-2.5 pr-10 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/50 focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                    className="h-10 w-full rounded-control border border-field-border bg-paper px-3.5 pr-10 font-mono text-xs text-ink placeholder:font-sans placeholder:text-muted focus:border-accent"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey(!showKey)}
-                    className="absolute right-3 top-2.5 text-zinc-500 hover:text-zinc-300"
+                    className="absolute right-3 top-3 text-muted hover:text-ink transition-colors"
                     aria-label={showKey ? 'Hide key' : 'Show key'}
                   >
-                    {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showKey ? (
+                      <EyeOff aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <Eye aria-hidden="true" className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               )}
-              <p className="text-[11px] text-zinc-500">
-                Register a free account at <a href="https://www.abuseipdb.com/account/api" target="_blank" rel="noreferrer" className="text-indigo-400 underline">abuseipdb.com</a> to generate your API key (1,000 queries/day on free tier).
+              <p className="text-xs text-muted">
+                Register a free account at{' '}
+                <a
+                  href="https://www.abuseipdb.com/account/api"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-accent underline hover:text-accent-hover"
+                >
+                  abuseipdb.com
+                </a>{' '}
+                to generate your API key (1,000 queries/day on free tier).
               </p>
             </div>
 
@@ -246,7 +266,7 @@ export default function EnrichmentSettingsPage() {
               <button
                 type="submit"
                 disabled={saving || loading}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+                className="h-9 rounded-control bg-accent px-4 text-xs font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
               >
                 {saving ? 'Saving…' : 'Save Configuration'}
               </button>
@@ -255,9 +275,14 @@ export default function EnrichmentSettingsPage() {
                 type="button"
                 onClick={handleTest}
                 disabled={testing || (!status?.hasKey && !apiKey.trim())}
-                className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-rule bg-paper-3 px-3.5 text-xs font-medium text-ink-2 hover:bg-paper-hover hover:text-ink disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
               >
-                <Zap className={`h-3.5 w-3.5 ${testing ? 'animate-pulse text-amber-400' : 'text-zinc-400'}`} />
+                <Zap
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    testing ? 'animate-pulse text-threat-suspicious' : 'text-accent'
+                  }`}
+                />
                 <span>{testing ? 'Testing connection…' : 'Test API Key'}</span>
               </button>
             </div>
@@ -266,28 +291,29 @@ export default function EnrichmentSettingsPage() {
 
         {/* Right 1 Col: OPSEC & Architecture Notice */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#0e111a] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-200">
-              <ShieldAlert className="h-4 w-4 text-indigo-400" />
+          <div className="rounded-card border border-rule bg-paper-2 p-5 space-y-3 shadow-card">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink border-b border-rule pb-2.5">
+              <ShieldAlert aria-hidden="true" className="h-4 w-4 text-accent shrink-0" />
               <span>OPSEC &amp; Privacy Rules</span>
             </div>
-            <ul className="space-y-2 text-xs text-zinc-400">
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-400">•</span>
-                <span><strong>No Egress for Private IPs:</strong> RFC 1918, CGNAT, loopback, and LAN addresses are automatically rejected from external lookup.</span>
+            <ul className="space-y-2.5 text-xs text-ink-2 leading-relaxed">
+              <li>
+                <strong className="text-ink">No Egress for Private IPs:</strong> RFC 1918, CGNAT,
+                loopback, and LAN addresses are automatically rejected from external lookup.
               </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-400">•</span>
-                <span><strong>7-Day Local Cache:</strong> Queried indicators are persisted in PostgreSQL to conserve API quota and avoid duplicate external traffic.</span>
+              <li>
+                <strong className="text-ink">7-Day Local Cache:</strong> Queried indicators are
+                persisted in PostgreSQL to conserve API quota and avoid duplicate external traffic.
               </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-400">•</span>
-                <span><strong>Zero Backend Restarts:</strong> Keys configured here are saved directly to PostgreSQL and take effect immediately across all analyst sessions.</span>
+              <li>
+                <strong className="text-ink">Zero Backend Restarts:</strong> Keys configured here
+                are saved directly to PostgreSQL and take effect immediately across all analyst
+                sessions.
               </li>
             </ul>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
